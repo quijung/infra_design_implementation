@@ -111,7 +111,7 @@ flowchart LR
 ### 3.3 CI 파이프라인 및 Policy as Code
 - GitHub Actions(`.github/workflows/ci.yml`) 실행 통과 캡처 삽입.
 - OPA Rego 정책(`terraform/policy/docker_policy.rego`)으로 메모리 제한, Private 네트워크 `internal=true`, DB 포트 비노출 규칙 정의.
-
+![CItest성공](../evidence/CItest성공.png)
 ---
 
 ## 4. 정량 검증 및 수치 측정 
