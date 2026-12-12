@@ -34,14 +34,13 @@ jobs:
         working-directory: ./terraform
         run: terraform validate
 
+      - name: Install Trivy CLI
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+
       - name: Run Trivy IaC & Dockerfile Scan
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: config
-          scan-ref: .
-          format: table
-          exit-code: '0'
-          severity: 'CRITICAL,HIGH,MEDIUM'
+        run: |
+          trivy config --severity CRITICAL,HIGH,MEDIUM --exit-code 0 .
 
       - name: Run Gitleaks Secret Scan
         uses: gitleaks/gitleaks-action@v2
