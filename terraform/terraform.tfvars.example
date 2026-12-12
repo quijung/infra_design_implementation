@@ -1,0 +1,12 @@
+# 이 파일을 복사해 terraform.tfvars 를 만든 뒤 비밀번호를 채워 사용하세요.
+# 주의: terraform.tfvars 파일은 절대 Git에 커밋하거나 제출 압축 파일에 포함하지 마세요!
+
+app_replicas           = 2
+use_cache              = true
+fast_failover          = false
+enable_rate_limit      = false
+app_restart_policy     = "no"
+nginx_port             = 8080
+grafana_port           = 3000
+db_password            = "CHANGE_ME_STRONG_DB_PASSWORD"
+grafana_admin_password = "CHANGE_ME_STRONG_GRAFANA_PASSWORD"

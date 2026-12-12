@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'unislot-app'
+    static_configs:
+      - targets:
+%{ for i in range(app_replicas) ~}
+          - 'unislot-app-${i + 1}:8000'
+%{ endfor ~}

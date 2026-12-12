@@ -1,0 +1,55 @@
+worker_processes auto;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+
+    log_format main '$remote_addr - [$time_local] "$request" $status '
+                    'upstream=$upstream_addr rt=$request_time';
+    access_log /var/log/nginx/access.log main;
+
+%{ if enable_rate_limit ~}
+    # S4 보안 사고 대응: 비정상 요청 폭주 차단을 위한 Rate Limiting
+    limit_req_zone $binary_remote_addr zone=reserve_limit:10m rate=10r/s;
+%{ endif ~}
+
+    upstream app_backend {
+%{ for i in range(app_replicas) ~}
+        server unislot-app-${i + 1}:8000%{ if fast_failover } max_fails=2 fail_timeout=5s%{ endif };
+%{ endfor ~}
+    }
+
+    server {
+        listen 80;
+
+        location /reserve {
+%{ if enable_rate_limit ~}
+            limit_req zone=reserve_limit burst=5 nodelay;
+            limit_req_status 429;
+%{ endif ~}
+            proxy_pass http://app_backend;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+%{ if fast_failover ~}
+            proxy_connect_timeout 2s;
+            proxy_read_timeout 5s;
+            proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
+%{ endif ~}
+        }
+
+        location / {
+            proxy_pass http://app_backend;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+%{ if fast_failover ~}
+            proxy_connect_timeout 2s;
+            proxy_read_timeout 5s;
+            proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
+%{ endif ~}
+        }
+    }
+}
